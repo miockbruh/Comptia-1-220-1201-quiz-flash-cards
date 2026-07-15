@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A+ Core 1 (220-1201) Quiz Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1116; --surface:#161b24; --surface2:#1d2431; --line:#2a3342;
+    --text:#e8ebf0; --muted:#8a94a6; --faint:#5c6678;
+    --d1:#cf2233; --d2:#b6216b; --d3:#93268f; --d4:#6f2da8; --d5:#5031ba;
+    --ok:#3ecf8e; --bad:#f2545b; --warn:#f2b344;
+    --accent:var(--d1);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'Space Grotesk',system-ui,sans-serif; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+  .app{max-width:1180px; margin:0 auto; padding:28px 20px 60px; display:flex; flex-direction:column; gap:22px;}
+
+  header{display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+  .brand .eyebrow{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.18em; color:var(--faint); text-transform:uppercase;}
+  .brand h1{font-size:clamp(20px,3.4vw,30px); font-weight:700; letter-spacing:-.01em;}
+  .brand h1 .exam{color:var(--muted); font-weight:400;}
+  .session{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted); text-align:right;}
+  .session b{color:var(--text); font-weight:600;}
+
+  .rail{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  .dom-btn{position:relative; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 12px 10px 16px; cursor:pointer; color:var(--text); font-family:inherit; transition:border-color .15s, transform .1s, background .15s; overflow:hidden;}
+  .dom-btn::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--dc); opacity:.45; transition:opacity .15s;}
+  .dom-btn:hover{border-color:var(--dc); transform:translateY(-1px);}
+  .dom-btn.active{background:var(--surface2); border-color:var(--dc);}
+  .dom-btn.active::before{opacity:1;}
+  .dom-btn .num{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--faint); letter-spacing:.14em;}
+  .dom-btn .name{display:block; font-size:13.5px; font-weight:500; margin:3px 0 8px; line-height:1.25; min-height:2.5em;}
+  .dom-btn .meta{display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--muted);}
+  .dom-btn .weight{color:var(--dc); font-weight:700;}
+  .dom-btn .bar{height:3px; background:var(--line); border-radius:2px; margin-top:7px; overflow:hidden;}
+  .dom-btn .bar i{display:block; height:100%; background:var(--dc); width:0%; transition:width .3s; border-radius:2px;}
+
+  .stage{display:flex; flex-direction:column; gap:14px; align-items:center;}
+  .stage-top{width:100%; max-width:760px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .counter{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--muted);}
+  .counter b{color:var(--text);}
+  .toolbar{display:flex; gap:8px;}
+  .tbtn{background:var(--surface); border:1px solid var(--line); color:var(--muted); border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:11.5px; padding:7px 12px; cursor:pointer; transition:all .15s;}
+  .tbtn:hover{color:var(--text); border-color:var(--accent);}
+  .tbtn.on{color:var(--text); border-color:var(--accent); background:var(--surface2);}
+
+  /* flip card with auto height: faces stacked in one grid cell */
+  .card-wrap{width:100%; max-width:760px; perspective:1600px;}
+  .card{display:grid; transform-style:preserve-3d; transition:transform .5s cubic-bezier(.25,.9,.3,1.05);}
+  .card.flipped{transform:rotateX(180deg);}
+  @media (prefers-reduced-motion:reduce){.card{transition:none;}}
+  .face{grid-area:1/1; backface-visibility:hidden; -webkit-backface-visibility:hidden; position:relative; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:24px 28px 22px 32px; display:flex; flex-direction:column; overflow:hidden; min-height:340px;}
+  .face::before{content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--accent);}
+  .face.back{transform:rotateX(180deg); background:var(--surface2);}
+  .card.flipped .face.front{pointer-events:none;}
+  .card:not(.flipped) .face.back{pointer-events:none;}
+  .tag-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px;}
+  .obj{font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.16em; color:var(--accent); font-weight:700;}
+  .qtype{font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em; color:var(--faint); text-transform:uppercase; border:1px solid var(--line); border-radius:5px; padding:3px 8px;}
+  .qtype.pbq{color:var(--warn); border-color:rgba(242,179,68,.35);}
+  .q{font-size:clamp(16.5px,2.4vw,20px); font-weight:500; line-height:1.45; margin-bottom:18px;}
+
+  /* --- answer widgets --- */
+  .choices{display:flex; flex-direction:column; gap:9px;}
+  .choice{display:flex; gap:12px; align-items:flex-start; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px 14px; cursor:pointer; font-size:15px; line-height:1.45; transition:border-color .12s, background .12s; text-align:left; color:var(--text); font-family:inherit; width:100%;}
+  .choice:hover{border-color:var(--faint);}
+  .choice .key{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); border:1px solid var(--line); border-radius:5px; padding:2px 7px; flex-shrink:0; margin-top:1px;}
+  .choice.selected{border-color:var(--accent); background:var(--surface2);}
+  .choice.selected .key{color:var(--accent); border-color:var(--accent);}
+  .choice.correct{border-color:var(--ok); background:rgba(62,207,142,.08);}
+  .choice.correct .key{color:var(--ok); border-color:var(--ok);}
+  .choice.wrong{border-color:var(--bad); background:rgba(242,84,91,.08);}
+  .choice.wrong .key{color:var(--bad); border-color:var(--bad);}
+  .choice.missed{border-color:var(--ok); border-style:dashed;}
+  .choice:disabled{cursor:default;}
+
+  .match-grid{display:flex; flex-direction:column; gap:9px;}
+  .match-row{display:grid; grid-template-columns:1fr 1fr auto; gap:10px; align-items:center; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px;}
+  .match-row .lbl{font-size:14.5px; line-height:1.35;}
+  .match-row select{background:var(--surface2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font-family:'JetBrains Mono',monospace; font-size:12.5px; width:100%; cursor:pointer;}
+  .match-row select:focus{outline:2px solid var(--accent);}
+  .match-row .mark{font-family:'JetBrains Mono',monospace; font-size:14px; width:22px; text-align:center;}
+  .match-row.r-ok{border-color:rgba(62,207,142,.5);}
+  .match-row.r-bad{border-color:rgba(242,84,91,.5);}
+  .match-row .fix{grid-column:1/-1; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ok);}
+
+  .order-list{display:flex; flex-direction:column; gap:8px;}
+  .order-item{display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:12px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .order-item:active{cursor:grabbing;}
+  .order-item.dragging{border-color:var(--accent); background:var(--surface2); box-shadow:0 6px 18px rgba(0,0,0,.45); opacity:.95; z-index:5; position:relative;}
+  .order-item .pos{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--faint); width:20px; text-align:center; flex-shrink:0;}
+  .order-item .txt{flex:1; font-size:14.5px; line-height:1.35;}
+  .order-item .grip{color:var(--faint); font-size:16px; flex-shrink:0; letter-spacing:-2px;}
+  .order-item.dragging .grip{color:var(--accent);}
+  .order-item.r-ok{border-color:rgba(62,207,142,.5);}
+  .order-item.r-bad{border-color:rgba(242,84,91,.5);}
+  .order-item .should{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--bad); flex-shrink:0;}
+
+  .fill-wrap{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .fill-wrap input{background:var(--bg); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:12px 14px; font-family:'JetBrains Mono',monospace; font-size:16px; width:220px;}
+  .fill-wrap input:focus{outline:2px solid var(--accent);}
+  .fill-wrap input.f-ok{border-color:var(--ok);}
+  .fill-wrap input.f-bad{border-color:var(--bad);}
+  .fill-correct{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ok);}
+
+  /* verdict + actions */
+  .verdict{display:none; margin-top:16px; border-radius:10px; padding:12px 16px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; letter-spacing:.06em;}
+  .verdict.ok{display:block; background:rgba(62,207,142,.1); border:1px solid rgba(62,207,142,.4); color:var(--ok);}
+  .verdict.bad{display:block; background:rgba(242,84,91,.1); border:1px solid rgba(242,84,91,.4); color:var(--bad);}
+  .card-actions{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;}
+  .abtn{border-radius:10px; padding:11px 20px; font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; cursor:pointer; border:1px solid var(--accent); background:var(--accent); color:#fff; transition:filter .15s;}
+  .abtn:hover{filter:brightness(1.15);}
+  .abtn.ghost{background:transparent; color:var(--text); border-color:var(--line);}
+  .abtn.ghost:hover{border-color:var(--accent);}
+  .abtn:disabled{opacity:.4; cursor:default; filter:none;}
+
+  /* back face */
+  .a{font-size:15.5px; line-height:1.65; color:var(--text); white-space:pre-line; flex:1;}
+  .a b{color:#fff;}
+  .back .result-line{font-family:'JetBrains Mono',monospace; font-size:12px; margin-bottom:14px; font-weight:700; letter-spacing:.08em;}
+  .back .result-line.ok{color:var(--ok);}
+  .back .result-line.bad{color:var(--bad);}
+
+  .controls{display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:center;}
+  .nav-btn{background:var(--surface); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:11px 18px; font-family:'JetBrains Mono',monospace; font-size:13px; cursor:pointer; transition:all .15s;}
+  .nav-btn:hover{border-color:var(--accent);}
+  .keys{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--faint); text-align:center;}
+  .keys kbd{border:1px solid var(--line); border-radius:4px; padding:1px 5px; background:var(--surface); color:var(--muted);}
+
+  .done-note{max-width:760px; width:100%; background:var(--surface); border:1px dashed var(--line); border-radius:14px; padding:22px 26px; text-align:center; color:var(--muted); font-size:15px; line-height:1.6;}
+  .done-note b{color:var(--ok);}
+
+  @media (max-width:860px){
+    .rail{grid-template-columns:repeat(2,1fr);}
+    .rail .dom-btn:last-child{grid-column:1/-1;}
+    .match-row{grid-template-columns:1fr; gap:6px;}
+    .match-row .mark{position:absolute; right:14px; top:12px;}
+    .match-row{position:relative;}
+  }
+  @media (max-width:520px){
+    .app{padding:18px 12px 48px;}
+    .face{padding:18px 16px 16px 22px;}
+  }
+  /* ---------- ports mini-deck ---------- */
+  .ports-launch{border-color:rgba(182,33,107,.55); color:var(--text);}
+  .ports-launch:hover{border-color:var(--d2); background:var(--surface2);}
+  .modal{position:fixed; inset:0; background:rgba(8,10,14,.84); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:20px; z-index:50;}
+  .modal.open{display:flex;}
+  .pdeck{width:100%; max-width:560px; display:flex; flex-direction:column; gap:14px;}
+  .pdeck-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .pdeck-title{font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase;}
+  .pdeck-tools{display:flex; gap:8px;}
+  .pcard-wrap{perspective:1400px;}
+  .pcard{display:grid; transform-style:preserve-3d; transition:transform .45s cubic-bezier(.25,.9,.3,1.05); cursor:pointer; min-height:240px;}
+  .pcard.flipped{transform:rotateX(180deg);}
+  @media (prefers-reduced-motion:reduce){.pcard{transition:none;}}
+  .pface{grid-area:1/1; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:var(--surface); border:1px solid var(--line); border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:28px; position:relative; overflow:hidden; text-align:center;}
+  .pface::before{content:""; position:absolute; left:0; top:0; bottom:0; width:6px; background:var(--d2);}
+  .pface.pback{transform:rotateX(180deg); background:var(--surface2);}
+  .pbig{font-family:'JetBrains Mono',monospace; font-size:clamp(30px,6vw,44px); font-weight:700; color:var(--text); letter-spacing:.02em;}
+  .psub{font-size:14.5px; color:var(--muted); line-height:1.55; max-width:420px;}
+  .psub b{color:var(--text);}
+  .phint{font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--faint); letter-spacing:.16em; text-transform:uppercase;}
+  .pdeck-nav{display:flex; gap:10px; justify-content:center; align-items:center;}
+  .pcount{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--muted);}
+  .tbtn:focus-visible,.dom-btn:focus-visible,.nav-btn:focus-visible,.abtn:focus-visible,.choice:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="eyebrow">CompTIA A+ · Core 1 · V15 · Interactive</div>
+      <h1>220-1201 Quiz Cards <span class="exam">· answer, check, flip</span></h1>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px;">
+      <button class="tbtn ports-launch" id="portsBtn" title="Quick-drill all obj 2.1 ports">⚡ PORTS DECK</button>
+      <div class="session mono" id="sessionStats"></div>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Exam domains"></nav>
+
+  <section class="stage">
+    <div class="stage-top">
+      <div class="counter mono" id="counter"></div>
+      <div class="toolbar">
+        <button class="tbtn" id="shuffleBtn">SHUFFLE</button>
+        <button class="tbtn" id="reviewBtn" title="Only cards you missed">MISSED ONLY</button>
+        <button class="tbtn" id="resetBtn">RESET</button>
+      </div>
+    </div>
+
+    <div class="card-wrap" id="cardWrap">
+      <div class="card" id="card">
+        <div class="face front" id="frontFace">
+          <div class="tag-row">
+            <span class="obj mono" id="objFront"></span>
+            <span class="qtype" id="qtypeTag"></span>
+          </div>
+          <div class="q" id="qText"></div>
+          <div id="answerArea"></div>
+          <div class="verdict" id="verdict"></div>
+          <div class="card-actions">
+            <button class="abtn" id="submitBtn">CHECK ANSWER</button>
+            <button class="abtn ghost" id="retryBtn" style="display:none; color:var(--warn); border-color:rgba(242,179,68,.45)">↻ RETRY</button>
+            <button class="abtn ghost" id="revealBtn" style="display:none">SHOW EXPLANATION ↷</button>
+          </div>
+        </div>
+        <div class="face back" id="backFace">
+          <div class="tag-row">
+            <span class="obj mono" id="objBack"></span>
+            <span class="qtype">Explanation</span>
+          </div>
+          <div class="result-line" id="resultLine"></div>
+          <div class="a" id="aText"></div>
+          <div class="card-actions">
+            <button class="abtn ghost" id="backToQBtn">↶ BACK TO QUESTION</button>
+            <button class="abtn" id="nextFromBackBtn">NEXT →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="done-note" id="doneNote" style="display:none"></div>
+
+    <div class="controls">
+      <button class="nav-btn" id="prevBtn">← PREV</button>
+      <button class="nav-btn" id="nextBtn">NEXT →</button>
+    </div>
+    <div class="keys">keyboard: <kbd>A</kbd>–<kbd>F</kbd> pick choice · <kbd>enter</kbd> check / next · <kbd>←</kbd> <kbd>→</kbd> navigate</div>
+  </section>
+</div>
+
+<div class="modal" id="portsModal" role="dialog" aria-modal="true" aria-label="Ports flashcard deck">
+  <div class="pdeck">
+    <div class="pdeck-top">
+      <span class="pdeck-title">OBJ 2.1 · Ports &amp; Protocols</span>
+      <div class="pdeck-tools">
+        <button class="tbtn" id="pShuffle">SHUFFLE</button>
+        <button class="tbtn" id="pReverse" title="Show port numbers on the front instead">REVERSE</button>
+        <button class="tbtn" id="pClose">✕ CLOSE</button>
+      </div>
+    </div>
+    <div class="pcard-wrap">
+      <div class="pcard" id="pCard">
+        <div class="pface pfront">
+          <div class="pbig" id="pFrontBig"></div>
+          <div class="phint">tap / space to flip</div>
+        </div>
+        <div class="pface pback">
+          <div class="pbig" id="pBackBig"></div>
+          <div class="psub" id="pBackSub"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pdeck-nav">
+      <button class="nav-btn" id="pPrev">← PREV</button>
+      <span class="pcount mono" id="pCount"></span>
+      <button class="nav-btn" id="pNext">NEXT →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================================================================
+// QUESTION BANK — built from the 220-1201 V15 exam objectives
+// types: mcq | multi | match | order | fill
+// ==================================================================
+const DOMAINS = [
+{id:"d1", num:"1.0", name:"Mobile Devices", weight:"13%", color:"var(--d1)", cards:[
+ {o:"1.1",type:"mcq",q:"A user reports their laptop trackpad is bulging upward and the case no longer sits flat. What should you do FIRST?",
+  choices:["Recalibrate the trackpad in the OS settings","Power off the device and stop charging it immediately","Run a battery diagnostic and continue monitoring","Press the case back into shape and tighten the screws"],
+  answer:1,
+  exp:"A bulging trackpad or case is the classic sign of a <b>swollen lithium battery</b>. Power off, stop charging, and replace the battery. Never puncture or compress it — it's a fire hazard — and dispose of it at a battery recycling point, not in the trash."},
+ {o:"1.1",type:"mcq",q:"Which RAM form factor would you order to upgrade a laptop?",
+  choices:["DIMM","SODIMM","ECC RDIMM","SIMM"],
+  answer:1,
+  exp:"Laptops (and many small-form-factor PCs) use <b>SODIMM</b> — Small Outline DIMM. It's physically smaller than the desktop DIMM. Also verify the correct DDR generation: DDR3/4/5 are keyed differently and are NOT interchangeable."},
+ {o:"1.1",type:"mcq",q:"After replacing a laptop's wireless card, Wi-Fi signal is extremely weak. The card is seated properly. What did the technician MOST likely forget?",
+  choices:["Enabling the card in BIOS/UEFI","Reconnecting the antenna wires to the card","Installing the Bluetooth driver","Activating the eSIM profile"],
+  answer:1,
+  exp:"Laptop Wi-Fi cards connect to <b>antenna wires</b> (main + auxiliary) that run up around the <b>display bezel</b> for reception. Forgetting to snap those tiny leads back on is the #1 cause of weak/no signal after a card replacement."},
+ {o:"1.1",type:"multi",q:"A technician is evaluating a smartphone for hardware repair and must identify which built-in HARDWARE components provide security and authentication functions. Which of the following qualify? (Select TWO)",
+  choices:["Biometric fingerprint reader","Antivirus software","Near-field scanner (NFC) hardware","MDM enrollment profile","Screen timeout policy"],
+  answer:[0,2],
+  exp:"Objective 1.1 covers hardware you can physically monitor and replace, and it lists two security-related components: <b>biometrics</b> (fingerprint sensor, facial-recognition camera) and <b>near-field scanner features</b>.\nWhy NFC counts as security hardware: it's the chip/antenna behind <b>contactless authentication</b> (badge/tap-to-unlock, NFC security keys like YubiKey) and <b>tap-to-pay</b>, which routes through the device's secure element so the terminal never sees your real card number.\nAntivirus, MDM profiles, and timeout policies are real security controls — but they're software/policy, not hardware, which is what the stem is testing."},
+ {o:"1.2",type:"order",q:"PBQ: Place the CompTIA Bluetooth pairing steps in the correct order.",
+  items:["Enable Bluetooth","Enable pairing mode on the accessory","Find a device for pairing","Enter the appropriate PIN code","Test connectivity"],
+  exp:"The exam's canonical sequence: <b>1)</b> Enable Bluetooth → <b>2)</b> Enable pairing on the accessory → <b>3)</b> Find a device for pairing → <b>4)</b> Enter the appropriate PIN code → <b>5)</b> Test connectivity. Know this order cold — it shows up as a drag-and-drop."},
+ {o:"1.2",type:"mcq",q:"A user wants to share their phone's cellular data with their laptop AND their tablet at the same time over Wi-Fi. What should they enable?",
+  choices:["USB tethering","Hotspot","NFC","Bluetooth pairing"],
+  answer:1,
+  exp:"A <b>hotspot</b> broadcasts a Wi-Fi network so MULTIPLE devices can share the cellular connection. <b>Tethering</b> (USB/Bluetooth) shares data with a single device. NFC is a ~4cm tap technology, not for internet sharing."},
+ {o:"1.2",type:"mcq",q:"A customer asks why their phone must be held nearly touching the payment terminal for tap-to-pay to work, while their wireless earbuds connect from across the room. Which connection method does tap-to-pay use?",
+  choices:["Bluetooth","NFC","Wi-Fi","Lightning"],
+  answer:1,
+  exp:"<b>NFC</b> works at roughly <b>4 cm</b> — the short range is a security feature, not a limitation. The earbuds use <b>Bluetooth</b>, the ~10m PAN technology. NFC is also used to initiate Bluetooth pairing (tap-to-pair)."},
+ {o:"1.2",type:"mcq",q:"A traveling salesperson wants one cable to their laptop that adds dual external monitors, wired Ethernet, extra USB ports, and charging. What device fits BEST?",
+  choices:["Port replicator","USB hub","Docking station","KVM switch"],
+  answer:2,
+  exp:"A <b>docking station</b> adds capability the laptop may not natively have (multiple video outs, Ethernet, power delivery), typically over USB-C/Thunderbolt. A <b>port replicator</b> only duplicates the laptop's existing ports; a USB hub only multiplies USB."},
+ {o:"1.3",type:"mcq",q:"A frequent international traveler wants to add a local carrier's data plan to their phone at each destination without inserting or swapping any physical card. Which of the following makes this possible?",
+  choices:["Tethering","A dual SIM tray","eSIM","NFC provisioning"],
+  answer:2,
+  exp:"An <b>eSIM</b> is the subscriber identity <b>embedded in the phone's hardware</b> and provisioned digitally — carriers can be added or switched with a QR code or app, no physical card, and multiple profiles can coexist. A traditional SIM is the removable-card version of the same function."},
+ {o:"1.3",type:"mcq",q:"A phone shows an accurate location inside a shopping mall where GPS satellites can't be reached. What is providing the location?",
+  choices:["The magnetometer","Cellular location services","The barometer","RFID triangulation"],
+  answer:1,
+  exp:"<b>Cellular location services</b> (tower triangulation, plus Wi-Fi positioning) work indoors and assist GPS. <b>GPS</b> is satellite-based — precise outdoors but blocked by buildings."},
+ {o:"1.3",type:"mcq",q:"Employees use personal phones for work email. IT enrolls the phones so corporate apps live in a managed work profile while personal data stays private. What deployment model is this?",
+  choices:["Corporate-owned device configuration","SCADA","BYOD under MDM","VDI"],
+  answer:2,
+  exp:"<b>BYOD</b> (bring your own device) enrolled in <b>MDM</b>: the company enforces policy and pushes corporate applications — usually in a contained work profile — on an employee-owned device. A corporate configuration means the company owns and fully manages the whole device."},
+ {o:"1.3",type:"mcq",q:"A user on a limited cellular plan keeps hitting their data cap mid-month. Photo backup is the culprit. Best fix?",
+  choices:["Disable location services","Set cloud sync/backup to Wi-Fi only","Switch from IMAP to POP3","Disable Bluetooth"],
+  answer:1,
+  exp:"Mobile device synchronization (mail, contacts, calendar, <b>cloud storage</b>) runs in the background and eats cellular data. The objectives call out <b>recognizing data caps</b> — large syncs like photo backup should be restricted to Wi-Fi."},
+]},
+{id:"d2", num:"2.0", name:"Networking", weight:"23%", color:"var(--d2)", cards:[
+ {o:"2.1",type:"match",q:"PBQ: Match each protocol to its port number.",
+  left:["FTP","SSH","Telnet","SMTP"],
+  right:["20/21","22","23","25"],
+  pairs:[0,1,2,3],
+  exp:"<b>FTP: 20/21</b> · <b>SSH: 22</b> · <b>Telnet: 23</b> · <b>SMTP: 25</b>\nMemory hook: they're sequential. SSH (22) is encrypted remote terminal; Telnet (23) does the same job in plaintext — insecure."},
+ {o:"2.1",type:"match",q:"PBQ: Match each protocol to its port number.",
+  left:["DNS","DHCP","HTTP","HTTPS"],
+  right:["53","67/68","80","443"],
+  pairs:[0,1,2,3],
+  exp:"<b>DNS: 53</b> · <b>DHCP: 67/68</b> · <b>HTTP: 80</b> · <b>HTTPS: 443</b>\nDNS resolves names, DHCP hands out addresses (server 67, client 68), 80/443 are the web pair."},
+ {o:"2.1",type:"match",q:"PBQ: Match each protocol to its port number.",
+  left:["POP3","IMAP","LDAP","SMB/CIFS","RDP"],
+  right:["110","143","389","445","3389"],
+  pairs:[0,1,2,3,4],
+  exp:"<b>POP3: 110</b> (downloads mail) · <b>IMAP: 143</b> (syncs, leaves mail on server) · <b>LDAP: 389</b> (directory) · <b>SMB/CIFS: 445</b> (Windows file sharing) · <b>RDP: 3389</b> (remote desktop). NetBIOS/NetBT rides 137–139."},
+ {o:"2.1",type:"mcq",q:"A company is deploying a VoIP phone system. Real-time delivery matters more than retransmitting any lost audio packets. Which transport protocol will the voice traffic MOST likely use?",
+  choices:["TCP","UDP","FTP","RDP"],
+  answer:1,
+  exp:"<b>UDP</b> is connectionless — no handshake, no retransmission, no delivery guarantee — which means <b>low overhead and low latency</b>. For real-time audio/video, a late packet is worse than a lost one. <b>TCP</b> (handshake, ordered guaranteed delivery) suits web, file transfer, and email, where completeness beats speed."},
+ {o:"2.2",type:"mcq",q:"A smart plug in a detached garage two walls away from the router connects reliably, but only on one band. The user's new laptop right next to it gets much faster speeds on a different band. Which band is the smart plug MOST likely using?",
+  choices:["2.4GHz","5GHz","6GHz","60GHz"],
+  answer:0,
+  exp:"<b>2.4GHz</b>: longest range and best wall penetration — which is why cheap IoT devices use it — but the most interference (microwaves, Bluetooth) and only 3 non-overlapping channels. <b>5GHz</b>: faster, more channels, shorter range. <b>6GHz</b> (Wi-Fi 6E): most bandwidth, least congestion, shortest range."},
+ {o:"2.2",type:"mcq",q:"Which channels should neighboring 2.4GHz access points use to avoid overlapping each other?",
+  choices:["1, 6, and 11","2, 7, and 12","1, 5, and 9","36, 40, and 44"],
+  answer:0,
+  exp:"Channels <b>1, 6, and 11</b> are the only non-overlapping 2.4GHz channels in the US. (36/40/44 are 5GHz channels.) Wider channel widths boost throughput but occupy more spectrum, increasing interference in congested areas."},
+ {o:"2.2",type:"mcq",q:"A warehouse tracks pallets with passive tags that are energized and read from several feet away. Which technology is this?",
+  choices:["NFC","RFID","Bluetooth LE","Infrared"],
+  answer:1,
+  exp:"<b>RFID</b> — a reader energizes a passive tag to read it, at ranges from centimeters to meters; used for inventory, badges, tolls. <b>NFC</b> is a subset of RFID at 13.56MHz limited to ~4cm with two-way communication (payments, pairing)."},
+ {o:"2.3",type:"match",q:"PBQ: Match each server role to what it does.",
+  left:["DNS","DHCP","AAA","Syslog","NTP"],
+  right:["Resolves names to IP addresses","Automatically assigns IP addresses","Authentication, authorization, and accounting","Collects log messages from devices","Synchronizes system clocks"],
+  pairs:[0,1,2,3,4],
+  exp:"<b>DNS</b> resolves names → IPs. <b>DHCP</b> assigns addresses. <b>AAA</b> (e.g., RADIUS) centralizes authentication/authorization/accounting. <b>Syslog</b> is the central log collector. <b>NTP</b> keeps clocks in sync — critical for logs and authentication."},
+ {o:"2.3",type:"mcq",q:"A small business wants ONE appliance that combines firewall, intrusion prevention, antivirus scanning, and content filtering. What should they buy?",
+  choices:["A proxy server","A load balancer","A UTM appliance","A spam gateway"],
+  answer:2,
+  exp:"<b>UTM</b> — unified threat management — is the all-in-one security box. A <b>load balancer</b> distributes traffic across servers, a <b>proxy</b> intermediates client requests (caching/filtering), and a <b>spam gateway</b> filters mail specifically."},
+ {o:"2.3",type:"mcq",q:"Which legacy/embedded system category monitors and controls industrial equipment like utilities and manufacturing lines?",
+  choices:["SCADA","VDI","SAN","NAS"],
+  answer:0,
+  exp:"<b>SCADA</b> — Supervisory Control and Data Acquisition. It often runs old software and should be isolated/segmented from normal networks. It's the exam's go-to 'legacy/embedded systems' answer, alongside IoT devices."},
+ {o:"2.4",type:"match",q:"PBQ: Match each DNS record type to its function.",
+  left:["A","AAAA","CNAME","MX","TXT"],
+  right:["Name → IPv4 address","Name → IPv6 address","Alias pointing to another name","Identifies the mail server for a domain","Free-form text (SPF/DKIM/DMARC live here)"],
+  pairs:[0,1,2,3,4],
+  exp:"<b>A</b> = IPv4, <b>AAAA</b> = IPv6 (four A's, four times the bits), <b>CNAME</b> = alias, <b>MX</b> = mail exchanger, <b>TXT</b> = text records used for spam management: SPF, DKIM, and DMARC."},
+ {o:"2.4",type:"mcq",q:"Which email security mechanism tells receiving servers WHAT TO DO (none/quarantine/reject) when authentication checks fail, and provides reporting?",
+  choices:["SPF","DKIM","DMARC","S/MIME"],
+  answer:2,
+  exp:"<b>DMARC</b> is the <b>policy + reporting</b> layer. <b>SPF</b> lists which servers may send mail for the domain; <b>DKIM</b> cryptographically signs messages. All three are published as DNS <b>TXT</b> records."},
+ {o:"2.4",type:"match",q:"PBQ: Match each DHCP concept to its definition.",
+  left:["Scope","Lease","Reservation","Exclusion"],
+  right:["The pool of addresses DHCP can assign","How long a client keeps its address","A specific IP always given to a specific MAC","Addresses in the pool DHCP will never hand out"],
+  pairs:[0,1,2,3],
+  exp:"<b>Scope</b> = the pool. <b>Lease</b> = the rental period. <b>Reservation</b> = MAC-to-IP pinning (printers, servers). <b>Exclusion</b> = carve-outs inside the scope saved for statically configured devices."},
+ {o:"2.4",type:"mcq",q:"A company wants the accounting department's traffic logically separated from guest traffic on the SAME physical switches. What should be configured?",
+  choices:["A VPN","VLANs","APIPA","A DMZ modem"],
+  answer:1,
+  exp:"<b>VLANs</b> logically segment one physical network into separate broadcast domains. A <b>VPN</b> is different: an encrypted tunnel across a public network for remote access or site-to-site links. Don't confuse the two on the exam."},
+ {o:"2.5",type:"mcq",q:"An access point needs to be mounted on a warehouse ceiling with no power outlet nearby, and the switch doesn't support PoE. What's the simplest solution?",
+  choices:["Run a new electrical circuit","Use a PoE injector inline on the Ethernet cable","Replace the AP with a mesh repeater","Use a crossover cable"],
+  answer:1,
+  exp:"A <b>PoE injector</b> adds power to the Ethernet run for a single device. The alternative is a <b>PoE switch</b> with power built into its ports. PoE standards (802.3af/at/bt) define available wattage."},
+ {o:"2.5",type:"mcq",q:"A customer's fiber internet service terminates at a box that converts the optical line to an Ethernet handoff. What is that device?",
+  choices:["Cable modem","DSL modem","ONT","Patch panel"],
+  answer:2,
+  exp:"The <b>ONT</b> (optical network terminal) converts fiber to Ethernet at the premises. A <b>cable modem</b> terminates coax; a <b>DSL modem</b> terminates a phone line (speed depends on distance to the CO); a patch panel is just a termination point for building cabling."},
+ {o:"2.6",type:"multi",q:"Which of the following are PRIVATE IPv4 addresses? (Select THREE)",
+  choices:["10.14.200.5","172.32.1.10","192.168.1.50","172.20.44.9","8.8.8.8"],
+  answer:[0,2,3],
+  exp:"Private ranges: <b>10.0.0.0–10.255.255.255</b>, <b>172.16.0.0–172.31.255.255</b>, <b>192.168.0.0–192.168.255.255</b>.\n172.<b>32</b>.1.10 is just outside the 172.16–31 range (a favorite exam trap), and 8.8.8.8 is public (Google DNS)."},
+ {o:"2.6",type:"mcq",q:"A workstation has the address 169.254.101.7 and can't reach the internet. What does this tell you?",
+  choices:["It received a public address from the ISP","DHCP was unreachable, so the client self-assigned an APIPA address","The subnet mask is wrong","A static address was configured incorrectly"],
+  answer:1,
+  exp:"<b>169.254.x.x = APIPA</b> — the client couldn't contact a DHCP server and self-assigned. It can only talk to other APIPA hosts on the local segment. Troubleshoot the DHCP server or the path to it (cable, switch, VLAN)."},
+ {o:"2.6",type:"mcq",q:"A workstation can print to the office printer and reach the local file server by IP, but cannot reach any website or anything outside its own subnet. Which network setting is MOST likely misconfigured?",
+  choices:["Subnet mask","Default gateway","MAC address","DHCP lease time"],
+  answer:1,
+  exp:"Local traffic works but nothing leaves the subnet = a bad or missing <b>default gateway</b>, the router IP used to reach other networks. (If DNS were the culprit, browsing by IP address would still work.) The <b>subnet mask</b> defines what counts as 'local'; servers/printers get <b>static</b> IPs while clients use <b>dynamic</b> DHCP."},
+ {o:"2.7",type:"mcq",q:"A rural user's internet works anywhere but suffers high latency that makes video calls painful, especially in storms. Which connection type do they MOST likely have?",
+  choices:["Fiber","Cable","Satellite","DSL"],
+  answer:2,
+  exp:"<b>Satellite</b>: available anywhere but high latency and weather sensitivity. <b>Fiber</b> = fastest/symmetric; <b>cable</b> = fast but shared neighborhood bandwidth; <b>DSL</b> = phone lines, degrades with distance; <b>WISP</b> = fixed wireless, common rural alternative."},
+ {o:"2.7",type:"match",q:"PBQ: Match the network type to its description.",
+  left:["PAN","LAN","MAN","WAN","SAN"],
+  right:["Personal-range network, e.g., Bluetooth","A single building or office network","A city-scale network","Connects networks across large distances","Dedicated high-speed network for block storage"],
+  pairs:[0,1,2,3,4],
+  exp:"<b>PAN</b> (personal — Bluetooth), <b>LAN</b> (local), <b>MAN</b> (metropolitan/city), <b>WAN</b> (wide — the internet), <b>SAN</b> (storage area network). A <b>WLAN</b> is simply a LAN delivered over Wi-Fi."},
+ {o:"2.8",type:"match",q:"PBQ: Match the networking tool to its job.",
+  left:["Crimper","Punchdown tool","Toner probe","Cable tester","Loopback plug"],
+  right:["Attach RJ45 connectors to cable ends","Terminate wires into a patch panel/block","Locate a specific cable inside a wall or bundle","Verify wiring pinout and continuity","Test a port/NIC by looping the signal back"],
+  pairs:[0,1,2,3,4],
+  exp:"<b>Crimper</b> (with a cable stripper) attaches plugs; <b>punchdown tool</b> seats wires in panels/blocks; <b>toner probe</b> hunts hidden cables; <b>cable tester</b> checks pinouts; <b>loopback plug</b> tests ports. A <b>network tap</b> passively copies traffic; a <b>Wi-Fi analyzer</b> surveys channels/signal."},
+]},
+{id:"d3", num:"3.0", name:"Hardware", weight:"25%", color:"var(--d3)", cards:[
+ {o:"3.1",type:"mcq",q:"A graphic designer needs the BEST color accuracy and viewing angles. Which LCD panel type do you recommend?",
+  choices:["TN","VA","IPS","CRT"],
+  answer:2,
+  exp:"<b>IPS</b> = best color accuracy + widest viewing angles. <b>TN</b> = fastest response, cheapest, worst angles (budget gaming). <b>VA</b> = best contrast, middle ground otherwise. Older CCFL-backlit LCDs needed an <b>inverter</b> — a dim/dark-but-visible screen suggests inverter or backlight failure."},
+ {o:"3.1",type:"mcq",q:"A customer wants a display with perfect blacks for movie watching, but the technician warns that the static taskbar and game HUDs they leave on screen all day could permanently ghost into the panel. Which display type are they discussing?",
+  choices:["Mini-LED","OLED","TN LCD","VA LCD"],
+  answer:1,
+  exp:"<b>OLED</b>: each pixel emits its own light — no backlight, perfect blacks — but static images can cause permanent <b>burn-in</b>. <b>Mini-LED</b> is an LCD with thousands of tiny backlight dimming zones: very bright, strong contrast, and no burn-in risk — the safer pick for static content."},
+ {o:"3.2",type:"mcq",q:"Cable is being run through the air-handling space above a drop ceiling. What rating is REQUIRED?",
+  choices:["Direct burial","Plenum-rated","Shielded twisted pair","Cat 5e or higher"],
+  answer:1,
+  exp:"<b>Plenum-rated</b> cable has a fire-resistant jacket with low-toxicity smoke, required by fire code in air-handling spaces. <b>Direct burial</b> is for underground/outdoor runs; <b>STP</b> is for EMI-heavy environments (motors, fluorescent lighting)."},
+ {o:"3.2",type:"mcq",q:"A company needs to link two offices 15 kilometers apart with a fiber run. Which cable type should the technician specify?",
+  choices:["Multimode fiber","Single-mode fiber","Cat 6a with repeaters","Coaxial"],
+  answer:1,
+  exp:"<b>Single-mode</b>: tiny core, laser light, spans many kilometers — the telecom/WAN choice. <b>Multimode</b>: larger core, LED light, shorter runs within buildings and campuses (hundreds of meters). All fiber is immune to EMI; copper tops out around 100m per run."},
+ {o:"3.2",type:"mcq",q:"A patch cable is terminated T568A on one end and T568B on the other. What did you just make?",
+  choices:["A rollover cable","A standard straight-through cable","A crossover cable","A plenum cable"],
+  answer:2,
+  exp:"Mixing <b>T568A and T568B</b> on opposite ends creates a <b>crossover cable</b> (transmit/receive pairs swapped). Standard cables use the same pinout on both ends. Category ratings (Cat 5e/6/6a) define supported bandwidth over distance."},
+ {o:"3.2",type:"mcq",q:"A user complains that copying large files to an external SSD is slow. The technician notices the drive is plugged into a black USB port and moves it to a blue one, and transfers speed up dramatically. What is the maximum theoretical throughput of the blue port?",
+  choices:["480 Mbps","5 Gbps","40 Gbps","480 Gbps"],
+  answer:1,
+  exp:"Blue ports are <b>USB 3.0 = 5 Gbps</b>; black are typically <b>USB 2.0 = 480 Mbps</b> — a 10x jump. <b>Thunderbolt</b> uses the USB-C connector shape but is a different protocol reaching 40 Gbps with PCIe/DisplayPort tunneling and daisy-chaining."},
+ {o:"3.2",type:"match",q:"PBQ: Match each connector to what it's used for.",
+  left:["RJ11","RJ45","F-type","LC","Molex","DB9"],
+  right:["Telephone/DSL lines","Ethernet networking","Threaded coax (cable modem/TV)","Small form-factor fiber connector","Legacy 4-pin peripheral power","9-pin serial console connections"],
+  pairs:[0,1,2,3,4,5],
+  exp:"<b>RJ11</b> = phone/DSL · <b>RJ45</b> = Ethernet · <b>F-type</b> = coax · <b>LC</b> = fiber (the small one; ST twists on, SC pushes on) · <b>Molex</b> = legacy power · <b>DB9</b> = serial console to network gear."},
+ {o:"3.3",type:"mcq",q:"A server keeps experiencing memory errors that crash applications. Which RAM type detects AND corrects single-bit errors?",
+  choices:["SODIMM","Dual-channel RAM","ECC RAM","DDR5 non-ECC"],
+  answer:2,
+  exp:"<b>ECC</b> (error-correcting code) RAM detects and corrects single-bit errors on the fly — standard for servers and workstations where stability matters. Form factor (SODIMM/DIMM) and channel configuration are separate concepts."},
+ {o:"3.3",type:"mcq",q:"You install two identical RAM sticks in the motherboard slots the manual specifies as a pair. What benefit does this provide?",
+  choices:["The sticks run at double their rated voltage","Dual-channel operation multiplies memory bandwidth","It enables ECC on non-ECC modules","It converts DDR4 to DDR5 speeds"],
+  answer:1,
+  exp:"Matched sticks in the correct paired slots enable <b>dual-channel</b> (or quad-channel) operation — the memory controller accesses both simultaneously for roughly double the bandwidth. DDR generations remain physically incompatible with each other regardless."},
+ {o:"3.4",type:"mcq",q:"A video editor working with large 4K files wants the FASTEST storage upgrade their modern motherboard supports. Which of the following should the technician install?",
+  choices:["A 2.5-inch SATA SSD","An NVMe M.2 SSD","A 7,200 RPM HDD","An mSATA SSD"],
+  answer:1,
+  exp:"<b>NVMe</b> rides <b>PCIe</b> lanes — several GB/s and far lower latency than the ~600 MB/s SATA ceiling that limits both 2.5-inch and mSATA SSDs. Watch the trap: an M.2 <b>slot</b> can be SATA-only, NVMe-only, or both — form factor ≠ interface. <b>SAS</b> is the server drive interface."},
+ {o:"3.4",type:"match",q:"PBQ: Match the RAID level to its description.",
+  left:["RAID 0","RAID 1","RAID 5","RAID 10"],
+  right:["Striping — fast, but NO fault tolerance","Mirroring — survives 1 drive failure, 50% usable capacity","Striping with parity — min 3 drives, survives 1 failure","Mirrored stripes — min 4 drives, speed + redundancy"],
+  pairs:[0,1,2,3],
+  exp:"<b>RAID 0</b> = speed only, one dead drive kills everything. <b>RAID 1</b> = mirror. <b>RAID 5</b> = striping + single parity (min 3). <b>RAID 10</b> = stripe of mirrors (min 4). And <b>RAID 6</b> = dual parity (min 4 drives), survives TWO failures."},
+ {o:"3.4",type:"mcq",q:"An administrator is building a storage array that MUST remain available even if two drives fail at the same time. Which RAID level meets the requirement with the FEWEST drives?",
+  choices:["RAID 1","RAID 5","RAID 6","RAID 10"],
+  answer:2,
+  exp:"<b>RAID 6</b> = dual parity, minimum 4 drives, survives <b>2</b> simultaneous failures. RAID 5 (single parity) and RAID 1 survive only one. RAID 10 also needs 4 drives but only guarantees survival of one failure (two failures in the same mirror pair kill it). RAID 5's rebuild window is exactly when second drives tend to die — the reason RAID 6 exists."},
+ {o:"3.5",type:"mcq",q:"A customer wants a PC built into the smallest possible case to sit under a living-room TV, and only needs one expansion slot. Which motherboard form factor should the technician select?",
+  choices:["ATX","microATX","ITX","Full tower"],
+  answer:2,
+  exp:"<b>ITX (mini-ITX)</b> is the compact-build board, typically one expansion slot — the HTPC/mini-PC choice. <b>microATX</b> is mid-size and fits ATX cases; <b>ATX</b> is full size with the most slots. ('Full tower' is a case size, not a motherboard form factor — a distractor category CompTIA likes.)"},
+ {o:"3.5",type:"multi",q:"A security officer requires all desktop PCs to support Secure Boot with cryptographic keys that users cannot control. Which of the following are necessary to meet the requirement? (Select TWO)",
+  choices:["VDI","BIOS password","TPM","UEFI","USB permissions"],
+  answer:[2,3],
+  exp:"<b>Secure Boot</b> is a <b>UEFI</b> feature (legacy BIOS can't do it) that validates bootloader signatures to block rootkits/unsigned OSes, and the <b>TPM</b> provides hardware-protected key storage outside user control. This exact combo has appeared on the real exam. A boot password gates startup and a BIOS password gates firmware settings — neither implements Secure Boot."},
+ {o:"3.5",type:"mcq",q:"A fanless tablet advertises multi-day battery life and runs a mobile operating system. Which CPU architecture does the device MOST likely use?",
+  choices:["x86","x64","ARM","Multisocket Xeon"],
+  answer:2,
+  exp:"<b>ARM</b> = RISC-based and power-efficient — phones, tablets, embedded/IoT, Apple Silicon. Its low heat output is why fanless designs are possible. <b>x86/x64</b> = the Intel/AMD desktop-and-server architecture (x64 = 64-bit). Multiple cores and multisocket boards add parallel capacity, not efficiency."},
+ {o:"3.6",type:"mcq",q:"A technician suspects a failing PSU is causing a GPU to crash under load and wants to test the rail that powers the graphics card, drive motors, and fans with a multimeter. Which output voltage should be measured?",
+  choices:["3.3V","5V","12V","120V"],
+  answer:2,
+  exp:"The <b>12V</b> rail powers the heavy loads (CPU/GPU/motors/fans); <b>3.3V and 5V</b> feed logic circuits and USB. The main motherboard connector is the <b>20+4 pin</b>. Also know input voltages: <b>110–120 VAC</b> (North America) vs <b>220–240 VAC</b> elsewhere — 120V is what comes OUT of the wall, not out of the PSU."},
+ {o:"3.6",type:"mcq",q:"A server must stay online even if a power supply fails. What should it have?",
+  choices:["A modular power supply","A redundant power supply","A higher wattage rating","An 80 Plus Titanium PSU"],
+  answer:1,
+  exp:"A <b>redundant PSU</b> = two supplies sharing the load; if one dies the other carries on with zero downtime. <b>Modular</b> just means detachable cables (cleaner builds). Wattage must exceed total component draw; efficiency ratings reduce waste heat."},
+ {o:"3.7",type:"mcq",q:"A print shop needs output that renders IDENTICALLY across different printer models for professional graphics work. Which driver language?",
+  choices:["PCL","PostScript","ZPL","ESC/P"],
+  answer:1,
+  exp:"<b>PostScript</b> is device-independent — precise, consistent output across printers, favored for graphics/publishing. <b>PCL</b> is faster and device-dependent — the general office choice. Always install the correct driver for the OS."},
+ {o:"3.7",type:"mcq",q:"A law firm wants print jobs held at the device until the employee taps their ID card at the printer. Which feature is this?",
+  choices:["Duplex printing","Audit logging","Badging","ADF scanning"],
+  answer:2,
+  exp:"<b>Badging</b> releases held jobs when the user scans their badge. Related security: <b>user authentication</b>, <b>audit logs</b> (who printed what), and <b>secured prints</b> (release with a PIN). Network scan services: scan to <b>email</b>, <b>SMB</b> share, or <b>cloud</b>."},
+ {o:"3.8",type:"match",q:"PBQ: Match the printer type to its maintenance tasks.",
+  left:["Laser","Inkjet","Thermal","Impact"],
+  right:["Replace toner, apply maintenance kit, calibrate, clean","Clean printheads, replace cartridges, calibrate, clear jams","Replace special paper, clean heating element, remove debris","Replace ribbon, printhead, and paper"],
+  pairs:[0,1,2,3],
+  exp:"<b>Laser</b>: toner + maintenance kit (fuser/rollers) + calibrate + clean. <b>Inkjet</b>: printheads/cartridges/calibrate/jams. <b>Thermal</b>: heat-sensitive paper + clean the heating element (receipt printers). <b>Impact</b> (dot matrix): ribbon/printhead/paper — uses <b>multipart paper</b> for carbon copies."},
+]},
+{id:"d4", num:"4.0", name:"Virtualization & Cloud", weight:"11%", color:"var(--d4)", cards:[
+ {o:"4.1",type:"mcq",q:"A security analyst wants to detonate a suspicious email attachment in a completely isolated environment. Which VM purpose is this?",
+  choices:["Cross-platform virtualization","Sandbox","Legacy software support","VDI"],
+  answer:1,
+  exp:"A <b>sandbox</b> is an isolated environment to safely test untrusted software. Other VM purposes on the objectives: <b>test development</b>, and <b>application virtualization</b> for <b>legacy software/OS</b> or <b>cross-platform</b> needs (e.g., Windows apps on a Mac)."},
+ {o:"4.1",type:"mcq",q:"ESXi runs directly on server hardware with no underlying OS. What type of hypervisor is it?",
+  choices:["Type 2 (hosted)","Type 1 (bare metal)","Container engine","Emulator"],
+  answer:1,
+  exp:"<b>Type 1 (bare metal)</b> runs directly on hardware — ESXi, Hyper-V, Proxmox — datacenter-grade performance. <b>Type 2 (hosted)</b> runs as an application on a normal OS — VirtualBox, VMware Workstation — desktop/lab use."},
+ {o:"4.1",type:"mcq",q:"What is the KEY architectural difference between containers and virtual machines?",
+  choices:["Containers include a full guest OS; VMs don't","Containers share the host OS kernel; each VM runs its own full OS","VMs start faster than containers","Containers provide stronger isolation than VMs"],
+  answer:1,
+  exp:"<b>Containers</b> share the host kernel and package just the app + dependencies — lightweight, seconds to start (Docker). <b>VMs</b> virtualize hardware and each carries a full OS — heavier but with stronger isolation."},
+ {o:"4.1",type:"mcq",q:"Employees connect from thin clients to desktop environments that actually run as VMs in the datacenter. What is this called?",
+  choices:["SaaS","VDI","SCADA","PXE"],
+  answer:1,
+  exp:"<b>VDI</b> — Virtual Desktop Infrastructure. Desktops run centrally as VMs; users connect from any device. Benefits: centralized management, data never leaves the datacenter, any-device access."},
+ {o:"4.1",type:"multi",q:"Which of the following are resource requirements to plan for when deploying virtual machines? (Select THREE)",
+  choices:["Security","Network","Storage","A dedicated GPU per VM","An eSIM"],
+  answer:[0,1,2],
+  exp:"The objectives list <b>security</b> (isolation, patched hypervisor), <b>network</b> (virtual switches, bridged vs NAT), and <b>storage</b> (disk images consume real capacity). Also enable CPU virtualization support (Intel VT-x / AMD-V) in BIOS/UEFI."},
+ {o:"4.2",type:"match",q:"PBQ: Match the cloud deployment model to its description.",
+  left:["Public","Private","Hybrid","Community"],
+  right:["Shared provider infrastructure (AWS, Azure)","Dedicated to a single organization","Private + public combined, workloads move between","Shared by organizations with common requirements"],
+  pairs:[0,1,2,3],
+  exp:"<b>Public</b> = shared provider cloud. <b>Private</b> = one org's dedicated cloud. <b>Hybrid</b> = both, with workload mobility. <b>Community</b> = shared among orgs with common needs (e.g., government agencies)."},
+ {o:"4.2",type:"match",q:"PBQ: Match the service model to what YOU manage.",
+  left:["IaaS","PaaS","SaaS"],
+  right:["You manage the OS and everything above it","You just deploy your code on a provided platform","You manage nothing but your data in a finished app"],
+  pairs:[0,1,2],
+  exp:"<b>IaaS</b> (e.g., EC2): provider gives VMs/network/storage — you handle OS and up. <b>PaaS</b> (e.g., Azure App Service): provider gives the runtime — you deploy code. <b>SaaS</b> (e.g., Microsoft 365): complete application delivered over the web."},
+ {o:"4.2",type:"mcq",q:"During a traffic spike, a cloud application automatically spins up more instances, then scales back down afterward. Which cloud characteristic is this?",
+  choices:["Multitenancy","Elasticity","File synchronization","Metered utilization"],
+  answer:1,
+  exp:"<b>Elasticity</b> — resources scale up/down automatically with demand. <b>Multitenancy</b> = many customers sharing infrastructure with logical isolation; <b>availability</b> = uptime guarantees; <b>file synchronization</b> = keeping files consistent across devices."},
+ {o:"4.2",type:"mcq",q:"A company's cloud bill spikes when they download large datasets FROM the cloud to on-prem. Which billing concept explains this?",
+  choices:["Ingress charges","Egress charges under metered utilization","Elasticity fees","Multitenancy surcharge"],
+  answer:1,
+  exp:"<b>Metered utilization</b> = pay for what you use, and <b>egress</b> (data leaving the cloud) is typically billed while ingress is often free. Also know <b>shared vs dedicated resources</b>: shared is cheaper; dedicated hardware serves compliance/performance needs."},
+]},
+{id:"d5", num:"5.0", name:"HW & Network Troubleshooting", weight:"28%", color:"var(--d5)", cards:[
+ {o:"5.1",type:"order",q:"PBQ: Place the CompTIA troubleshooting methodology steps in the correct order.",
+  items:["Identify the problem","Establish a theory of probable cause","Test the theory to determine the cause","Establish a plan of action and implement the solution","Verify full system functionality and implement preventive measures","Document findings, actions, and outcomes"],
+  exp:"<b>Identify → Theory → Test → Plan/Implement → Verify → Document.</b> Question the obvious when forming the theory, and research knowledge bases if needed. Not formally tested on V15, but the job-role framing still assumes it."},
+ {o:"5.1",type:"mcq",q:"A desktop's clock resets to an old date every time it's powered off. BIOS settings also revert. What's the fix?",
+  choices:["Reinstall the operating system","Replace the CMOS battery","Update the chipset drivers","Replace the power supply"],
+  answer:1,
+  exp:"<b>Inaccurate system date/time</b> + reverting BIOS settings = dead <b>CMOS battery</b> (the CR2032 coin cell). It maintains the real-time clock and firmware settings when the system is unplugged."},
+ {o:"5.1",type:"mcq",q:"A PC powers on to a blank screen and emits a repeating pattern of beeps. What are the beeps?",
+  choices:["The OS failing to boot","POST beep codes identifying a hardware fault","A stuck keyboard key","The hard drive's click of death"],
+  answer:1,
+  exp:"<b>POST beep codes</b> — the power-on self-test found a fault before video initialized (commonly RAM or video card). Look up the pattern for that BIOS vendor, then reseat/replace the flagged component."},
+ {o:"5.1",type:"mcq",q:"A PC randomly shuts down, and inspection reveals bulging, leaking cylinders on the motherboard. What's the diagnosis?",
+  choices:["Dust accumulation","Capacitor swelling — replace the motherboard","Failing RAM — run memtest","Overheated GPU"],
+  answer:1,
+  exp:"<b>Capacitor swelling</b> (bulging/leaking caps) means the motherboard is failing — replace it. A <b>burning smell</b> means power off immediately. Random shutdowns without visual damage also point to <b>overheating</b>: check fans, heat sink, thermal paste."},
+ {o:"5.2",type:"mcq",q:"A hard drive begins making rhythmic clicking sounds. What should you do FIRST?",
+  choices:["Run a full-surface diagnostic overnight","Defragment the drive","Back up the data immediately","Update the storage driver"],
+  answer:2,
+  exp:"Clicking ('click of death') or grinding = <b>imminent mechanical failure</b>. Back up NOW, then replace. Prolonged diagnostics add wear when every minute of spin time counts. (Sound familiar? This is exactly the robocopy rescue you ran on your Seagate.)"},
+ {o:"5.2",type:"mcq",q:"On boot, a system reports a S.M.A.R.T. error for the primary drive, but Windows still loads fine. How should you respond?",
+  choices:["Ignore it since the drive still works","Back up and replace the drive — S.M.A.R.T. is predicting failure","Disable S.M.A.R.T. in BIOS to clear the error","Format the drive to reset the counters"],
+  answer:1,
+  exp:"<b>S.M.A.R.T.</b> (self-monitoring, analysis and reporting technology) tracks indicators like reallocated sectors to <b>predict failure</b>. A S.M.A.R.T. alert = back up and replace, even if the drive currently 'works.'"},
+ {o:"5.2",type:"mcq",q:"After installing a second drive, the PC shows 'Bootable device not found.' What should you check FIRST?",
+  choices:["The boot order in BIOS/UEFI","The Windows license activation","The RAM seating","The GPU power connector"],
+  answer:0,
+  exp:"Check the <b>boot order</b> first — the firmware may be trying to boot the new (empty) drive. Then verify the original drive is detected (data/power cables). If detected but unbootable: corrupted boot partition/OS."},
+ {o:"5.2",type:"mcq",q:"A server's RAID 5 array is suddenly slow (extended read/write times, low IOPS) and the controller is sounding an audible alarm. What's happening?",
+  choices:["The array is performing a scheduled defrag","A member drive failed — the array is degraded; replace the drive promptly","The network link is saturated","The controller battery is charging"],
+  answer:1,
+  exp:"An <b>audible alarm</b> + degraded performance = a failed member drive; the array is limping on parity. Replace the drive before a SECOND failure kills the RAID 5. An <b>array missing</b> entirely points at the controller or lost config — check that before touching disks."},
+ {o:"5.3",type:"mcq",q:"A conference room projector shuts itself off 20 minutes into every meeting, then works again after a while. Most likely cause?",
+  choices:["Burnt-out bulb","Overheating from a clogged filter or blocked vents","Wrong input source","HDCP handshake failure"],
+  answer:1,
+  exp:"<b>Intermittent projector shutdown</b> = thermal protection kicking in — clean the filter/vents and check airflow. A <b>dim image</b> or outright failure points instead to a <b>burnt-out bulb</b> near end of life."},
+ {o:"5.3",type:"mcq",q:"A monitor shows 'No Signal' but the PC is clearly running. What do you check FIRST?",
+  choices:["Reinstall the GPU driver","The monitor's selected input source","The wall outlet voltage","The refresh rate setting"],
+  answer:1,
+  exp:"<b>Incorrect input source</b> (HDMI 1 vs HDMI 2 vs DisplayPort) is the classic first check, followed by <b>physical cabling</b> — seated, undamaged, and plugged into the GPU rather than the disabled motherboard video."},
+ {o:"5.3",type:"match",q:"PBQ: Match the display symptom to its most likely cause.",
+  left:["Dead pixels","Burn-in","Flashing/flickering screen","Fuzzy image"],
+  right:["Panel defect — fixed dots, no repair","Static image retained — OLED risk","Loose cable, failing backlight, or driver issue","Resolution not set to the panel's native resolution"],
+  pairs:[0,1,2,3],
+  exp:"<b>Dead pixels</b> = manufacturing defect. <b>Burn-in</b> = ghost of static content (OLED). <b>Flickering</b> = cable/backlight/driver. <b>Fuzzy</b> = non-native resolution or scaling. Also: <b>distorted/sizing issues</b> = resolution or cable problems."},
+ {o:"5.4",type:"mcq",q:"A phone only charges when the cable is wedged at a specific angle. A known-good cable behaves the same. Most likely cause?",
+  choices:["The battery is swollen","A physically damaged or debris-packed charging port","The phone needs an OS update","Airplane mode is enabled"],
+  answer:1,
+  exp:"<b>Physically damaged port</b> — or lint packed inside it (carefully clean first). Always verify with a known-good cable and adapter before condemning the port. Improper charging + heat + swelling = replace the battery immediately."},
+ {o:"5.4",type:"mcq",q:"A tablet registers touches an inch away from where the user actually taps. What's the problem?",
+  choices:["Malware","Digitizer issue / touch calibration","A data cap was exceeded","Poor battery health"],
+  answer:1,
+  exp:"<b>Digitizer/touch calibration</b> — the touch layer is miscalibrated or failing, often after screen damage or liquid exposure. Recalibrate if the OS allows; otherwise the digitizer/screen assembly needs replacement. 'Cursor drift' is the same family."},
+ {o:"5.4",type:"mcq",q:"A user can't install any new apps on their phone. What is the MOST common cause to check first?",
+  choices:["Insufficient storage space","A failing Wi-Fi antenna","A SIM card error","Bluetooth is disabled"],
+  answer:0,
+  exp:"<b>Insufficient storage</b> is the most common culprit. Then: OS version too old for the app, or <b>MDM policy</b> blocking installs on a managed device. Malware can also degrade performance and interfere."},
+ {o:"5.5",type:"mcq",q:"VoIP calls sound choppy and robotic. Measurements show packet delay VARIES wildly from moment to moment. What is this called?",
+  choices:["High latency","Jitter","Port flapping","Packet shadowing"],
+  answer:1,
+  exp:"<b>Jitter</b> = variation in latency — the VoIP killer. <b>Latency</b> is the delay itself. Fixes: <b>QoS</b> to prioritize voice, reduce congestion, prefer wired connections for phones."},
+ {o:"5.5",type:"mcq",q:"A switch port's link light rapidly cycles up and down, and the connected PC keeps dropping. What is this symptom called, and the usual cause?",
+  choices:["Jitter — caused by DNS failure","Port flapping — usually a bad cable, connector, or failing NIC","High latency — caused by QoS","Crosstalk — caused by fiber mismatch"],
+  answer:1,
+  exp:"<b>Port flapping</b> = the interface bouncing up/down. Usual suspects: damaged cable, bad connector termination, or a failing NIC/switch port. Swap the cable first, then try another port."},
+ {o:"5.5",type:"mcq",q:"Wi-Fi in the break room drops every time someone uses the microwave. Which tool confirms the interference and helps you pick a better channel?",
+  choices:["Toner probe","Cable tester","Wi-Fi analyzer","Loopback plug"],
+  answer:2,
+  exp:"A <b>Wi-Fi analyzer</b> shows nearby SSIDs, channel usage, and signal strength — perfect for confirming <b>external interference</b> (microwaves live at 2.4GHz) and choosing a cleaner channel, or moving the AP/clients to 5GHz."},
+ {o:"5.5",type:"mcq",q:"Users with STRONG Wi-Fi signal are repeatedly prompted for credentials and can't join the corporate wireless. What problem category is this?",
+  choices:["External interference","Authentication failures","Jitter","Limited connectivity from APIPA"],
+  answer:1,
+  exp:"<b>Authentication failures</b> — wrong PSK, expired certificates/accounts (802.1X/RADIUS), security-mode mismatch (WPA2 vs WPA3), or an AAA server problem. Strong signal + can't join = auth, not RF."},
+ {o:"5.6",type:"match",q:"PBQ: Match the laser printer symptom to its most likely cause.",
+  left:["Vertical lines down every page","Garbled print (random characters)","Double/echo (ghost) images","Faded prints"],
+  right:["Scratched drum or dirty/damaged toner cartridge","Wrong or corrupted print driver","Worn drum or failing fuser/cleaning blade","Toner low or density set too low"],
+  pairs:[0,1,2,3],
+  exp:"<b>Lines down the page</b> → drum/cartridge. <b>Garbled print</b> → driver (e.g., PostScript sent to a PCL printer). <b>Ghosting</b> → drum not discharging / maintenance kit due. <b>Faded</b> → toner low or density setting. <b>Speckling</b> → spilled toner or worn drum."},
+ {o:"5.6",type:"mcq",q:"Every page a user sends just sits in the queue; nothing prints, and new jobs pile up behind it. What's your first move?",
+  choices:["Reinstall the OS","Clear the stuck job / restart the print spooler service","Replace the toner cartridge","Change the paper type setting"],
+  answer:1,
+  exp:"A <b>frozen print queue</b> with multiple prints pending = clear the stuck job at the top and restart the <b>print spooler service</b>, then power-cycle the printer and verify <b>connectivity</b> (did its IP change?)."},
+ {o:"5.6",type:"mcq",q:"An office printer keeps grabbing several sheets at once (multipage misfeed) and jamming. What's the MOST likely maintenance fix?",
+  choices:["Replace the fuser","Clean or replace the pickup/separation rollers and fan the paper","Update the firmware","Switch from PCL to PostScript"],
+  answer:1,
+  exp:"<b>Worn/dirty rollers</b> cause jams, paper not feeding, and multipage misfeeds. Also check paper weight, tray adjustment, and humidity (damp paper sticks together — fan it and store it dry)."},
+ {o:"5.6",type:"mcq",q:"Documents print in landscape when the user wants portrait. Where does the problem almost always live?",
+  choices:["The fuser assembly","The application or driver's page orientation setting","The pickup rollers","The toner cartridge chip"],
+  answer:1,
+  exp:"<b>Incorrect page orientation</b> is a software-side setting — check the app's print dialog and the driver defaults. Similarly, '<b>tray not recognized</b>' = tray not fully seated, wrong tray selected in the driver, or a tray sensor fault."},
+]},
+];
+
+// ==================================================================
+// state
+// ==================================================================
+const state = {
+  domain:0, order:[], pos:0, flipped:false, reviewMode:false,
+  // per-card: {result:null|'ok'|'bad', locked:bool}
+  progress: DOMAINS.map(d=>d.cards.map(()=>({result:null}))),
+  ui:{} // per-render widget state
+};
+const $ = id=>document.getElementById(id);
+const card = $("card");
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---------- rail ----------
+function buildRail(){
+  const rail = $("rail"); rail.innerHTML="";
+  DOMAINS.forEach((d,i)=>{
+    const b=document.createElement("button");
+    b.className="dom-btn"+(i===state.domain?" active":"");
+    b.style.setProperty("--dc", d.color);
+    b.innerHTML=`<span class="num mono">DOMAIN ${d.num}</span>
+      <span class="name">${d.name}</span>
+      <span class="meta mono"><span>${d.cards.length} questions</span><span class="weight">${d.weight}</span></span>
+      <span class="bar"><i id="bar-${i}"></i></span>`;
+    b.addEventListener("click",()=>switchDomain(i));
+    rail.appendChild(b);
+  });
+  updateBars();
+}
+function updateBars(){
+  DOMAINS.forEach((d,i)=>{
+    const ok = state.progress[i].filter(x=>x.result==="ok").length;
+    const el=$("bar-"+i); if(el) el.style.width=(ok/d.cards.length*100)+"%";
+  });
+  const flat = state.progress.flat();
+  const ok=flat.filter(x=>x.result==="ok").length, bad=flat.filter(x=>x.result==="bad").length;
+  const total=DOMAINS.reduce((s,d)=>s+d.cards.length,0);
+  $("sessionStats").innerHTML=`<b>${ok}</b>/${total} correct · <span style="color:var(--bad)">${bad} missed</span>`;
+}
+
+function baseOrder(){
+  const d=state.domain;
+  let idx=DOMAINS[d].cards.map((_,i)=>i);
+  if(state.reviewMode) idx=idx.filter(i=>state.progress[d][i].result==="bad");
+  return idx;
+}
+function switchDomain(i){
+  state.domain=i; state.reviewMode=false; $("reviewBtn").classList.remove("on");
+  state.order=baseOrder(); state.pos=0;
+  document.documentElement.style.setProperty("--accent", DOMAINS[i].color);
+  buildRail(); render();
+}
+
+// ---------- widget builders ----------
+function buildMCQ(c, multi){
+  const wrap=document.createElement("div"); wrap.className="choices";
+  state.ui={type:multi?"multi":"mcq", selected:new Set(), els:[]};
+  c.choices.forEach((txt,i)=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.type="button";
+    b.innerHTML=`<span class="key">${String.fromCharCode(65+i)}</span><span>${txt}</span>`;
+    b.addEventListener("click",()=>{
+      if(state.ui.locked) return;
+      if(multi){
+        if(state.ui.selected.has(i)){state.ui.selected.delete(i); b.classList.remove("selected");}
+        else {state.ui.selected.add(i); b.classList.add("selected");}
+      } else {
+        state.ui.selected=new Set([i]);
+        state.ui.els.forEach(e=>e.classList.remove("selected"));
+        b.classList.add("selected");
+      }
+    });
+    state.ui.els.push(b); wrap.appendChild(b);
+  });
+  return wrap;
+}
+function gradeMCQ(c, multi){
+  const sel=state.ui.selected;
+  if(sel.size===0) return null;
+  const ans=multi? new Set(c.answer): new Set([c.answer]);
+  let allOk = sel.size===ans.size && [...sel].every(i=>ans.has(i));
+  state.ui.els.forEach((b,i)=>{
+    b.disabled=true;
+    if(ans.has(i) && sel.has(i)) b.classList.add("correct");
+    else if(!ans.has(i) && sel.has(i)) b.classList.add("wrong");
+    else if(ans.has(i) && !sel.has(i)) b.classList.add("missed");
+    b.classList.remove("selected");
+  });
+  return allOk;
+}
+
+function buildMatch(c){
+  const wrap=document.createElement("div"); wrap.className="match-grid";
+  // shuffled option order for dropdowns
+  const optOrder=shuffleArr(c.right.map((_,i)=>i));
+  state.ui={type:"match", selects:[], rows:[]};
+  c.left.forEach((lbl,ri)=>{
+    const row=document.createElement("div"); row.className="match-row";
+    const l=document.createElement("div"); l.className="lbl"; l.textContent=lbl;
+    const sel=document.createElement("select");
+    const ph=document.createElement("option"); ph.value=""; ph.textContent="— select —"; sel.appendChild(ph);
+    optOrder.forEach(oi=>{
+      const o=document.createElement("option"); o.value=oi; o.textContent=c.right[oi]; sel.appendChild(o);
+    });
+    const mark=document.createElement("div"); mark.className="mark mono";
+    row.appendChild(l); row.appendChild(sel); row.appendChild(mark);
+    state.ui.selects.push(sel); state.ui.rows.push({row,mark});
+    wrap.appendChild(row);
+  });
+  return wrap;
+}
+function gradeMatch(c){
+  if(state.ui.selects.some(s=>s.value==="")) return null;
+  let okCount=0;
+  state.ui.selects.forEach((s,ri)=>{
+    s.disabled=true;
+    const correct = Number(s.value)===c.pairs[ri];
+    const {row,mark}=state.ui.rows[ri];
+    row.classList.add(correct?"r-ok":"r-bad");
+    mark.textContent=correct?"✓":"✗";
+    mark.style.color=correct?"var(--ok)":"var(--bad)";
+    if(!correct){
+      const fix=document.createElement("div"); fix.className="fix";
+      fix.textContent="→ "+c.right[c.pairs[ri]];
+      row.appendChild(fix);
+    } else okCount++;
+  });
+  state.ui.partial=`${okCount}/${c.left.length}`;
+  return okCount===c.left.length;
+}
+
+function buildOrder(c){
+  const wrap=document.createElement("div"); wrap.className="order-list";
+  let cur=shuffleArr(c.items.map((_,i)=>i));
+  // don't start already solved
+  if(cur.every((v,i)=>v===i)) cur.reverse();
+  state.ui={type:"order", cur, wrap, items:c.items};
+  return wrap;
+}
+function syncOrderFromDOM(){
+  const {wrap}=state.ui;
+  state.ui.cur=[...wrap.children].map(r=>Number(r.dataset.idx));
+  [...wrap.children].forEach((r,pos)=>{ r.querySelector(".pos").textContent=pos+1; });
+}
+function paintOrder(c){
+  const {wrap,cur}=state.ui;
+  wrap.innerHTML="";
+  cur.forEach((itemIdx,pos)=>{
+    const row=document.createElement("div"); row.className="order-item";
+    row.dataset.idx=itemIdx;
+    row.innerHTML=`<span class="pos mono">${pos+1}</span><span class="txt">${c.items[itemIdx]}</span><span class="grip" aria-hidden="true">⠿</span>`;
+    row.addEventListener("pointerdown",e=>{
+      if(state.ui.locked) return;
+      e.preventDefault();
+      row.setPointerCapture(e.pointerId);
+      row.classList.add("dragging");
+      const onMove=ev=>{
+        const y=ev.clientY;
+        const others=[...wrap.children].filter(ch=>ch!==row);
+        let target=null;
+        for(const sib of others){
+          const r=sib.getBoundingClientRect();
+          if(y < r.top + r.height/2){ target=sib; break; }
+        }
+        if(target){ if(target.previousElementSibling!==row) wrap.insertBefore(row,target); }
+        else if(wrap.lastElementChild!==row) wrap.appendChild(row);
+        syncOrderFromDOM();
+      };
+      const onUp=()=>{
+        row.classList.remove("dragging");
+        row.removeEventListener("pointermove",onMove);
+        row.removeEventListener("pointerup",onUp);
+        row.removeEventListener("pointercancel",onUp);
+        syncOrderFromDOM();
+      };
+      row.addEventListener("pointermove",onMove);
+      row.addEventListener("pointerup",onUp);
+      row.addEventListener("pointercancel",onUp);
+    });
+    wrap.appendChild(row);
+  });
+}
+function gradeOrder(c){
+  syncOrderFromDOM();
+  const {cur,wrap}=state.ui;
+  let ok=0;
+  [...wrap.children].forEach((row,pos)=>{
+    const grip=row.querySelector(".grip"); if(grip) grip.style.display="none";
+    row.style.cursor="default";
+    const correct = cur[pos]===pos;
+    row.classList.add(correct?"r-ok":"r-bad");
+    if(!correct){
+      const s=document.createElement("span"); s.className="should";
+      s.textContent="→ #"+(cur[pos]+1);
+      row.appendChild(s);
+    } else ok++;
+  });
+  state.ui.partial=`${ok}/${cur.length}`;
+  return ok===cur.length;
+}
+
+function buildFill(c){
+  const wrap=document.createElement("div"); wrap.className="fill-wrap";
+  const inp=document.createElement("input");
+  inp.type="text"; inp.placeholder=c.placeholder||"type your answer";
+  inp.autocomplete="off"; inp.spellcheck=false;
+  wrap.appendChild(inp);
+  state.ui={type:"fill", inp, wrap};
+  setTimeout(()=>inp.focus(),350);
+  return wrap;
+}
+function gradeFill(c){
+  const v=state.ui.inp.value.trim().toLowerCase().replace(/\s+/g,"");
+  if(!v) return null;
+  const ok=c.accept.some(a=>a.toLowerCase().replace(/\s+/g,"")===v);
+  state.ui.inp.disabled=true;
+  state.ui.inp.classList.add(ok?"f-ok":"f-bad");
+  if(!ok){
+    const s=document.createElement("span"); s.className="fill-correct";
+    s.textContent="correct: "+c.accept[0];
+    state.ui.wrap.appendChild(s);
+  }
+  return ok;
+}
+
+// ---------- render ----------
+const TYPE_LABEL={mcq:"Multiple choice", multi:"Select multiple", match:"PBQ · Matching", order:"PBQ · Ordering", fill:"Type the answer"};
+
+function render(){
+  const d=DOMAINS[state.domain];
+  state.flipped=false; card.classList.remove("flipped");
+
+  if(state.order.length===0){
+    $("cardWrap").style.display="none";
+    $("doneNote").style.display="block";
+    $("doneNote").innerHTML=state.reviewMode
+      ? `Nothing marked wrong in ${d.name}. Turn off MISSED ONLY or pick another domain.`
+      : `No questions here.`;
+    $("counter").textContent="";
+    return;
+  }
+  $("cardWrap").style.display="block";
+  $("doneNote").style.display="none";
+
+  const ci=state.order[state.pos];
+  const c=d.cards[ci];
+
+  $("objFront").textContent="OBJ "+c.o;
+  $("objBack").textContent="OBJ "+c.o;
+  const tag=$("qtypeTag");
+  tag.textContent=TYPE_LABEL[c.type];
+  tag.classList.toggle("pbq", c.type==="match"||c.type==="order");
+  $("qText").textContent=c.q;
+  $("aText").innerHTML=c.exp;
+
+  const area=$("answerArea"); area.innerHTML="";
+  state.ui={};
+  let widget;
+  if(c.type==="mcq") widget=buildMCQ(c,false);
+  else if(c.type==="multi") widget=buildMCQ(c,true);
+  else if(c.type==="match") widget=buildMatch(c);
+  else if(c.type==="order"){ widget=buildOrder(c); }
+  else if(c.type==="fill") widget=buildFill(c);
+  area.appendChild(widget);
+  if(c.type==="order") paintOrder(c);
+
+  const v=$("verdict"); v.className="verdict"; v.textContent="";
+  state.retryPass=false;
+  $("submitBtn").style.display="inline-block";
+  $("submitBtn").disabled=false;
+  $("retryBtn").style.display="none";
+  $("revealBtn").style.display="none";
+
+  const p=state.progress[state.domain][ci];
+  const markTxt = p.result==="ok" ? ' · <span style="color:var(--ok)">✓</span>' : p.result==="bad" ? ' · <span style="color:var(--bad)">✗</span>' : "";
+  $("counter").innerHTML=`${d.name} — question <b>${state.pos+1}</b> / ${state.order.length}${markTxt}`;
+}
+
+function submit(){
+  const d=DOMAINS[state.domain];
+  const ci=state.order[state.pos];
+  const c=d.cards[ci];
+  let result=null;
+  if(c.type==="mcq") result=gradeMCQ(c,false);
+  else if(c.type==="multi") result=gradeMCQ(c,true);
+  else if(c.type==="match") result=gradeMatch(c);
+  else if(c.type==="order") result=gradeOrder(c);
+  else if(c.type==="fill") result=gradeFill(c);
+
+  if(result===null){
+    const v=$("verdict"); v.className="verdict bad"; v.textContent="ANSWER THE QUESTION FIRST";
+    setTimeout(()=>{ if(v.textContent==="ANSWER THE QUESTION FIRST"){v.className="verdict";} },1400);
+    return;
+  }
+  state.ui.locked=true;
+  state.progress[state.domain][ci].result = result?"ok":"bad";
+  updateBars();
+
+  const v=$("verdict");
+  if(result){ v.className="verdict ok"; v.textContent="✓ CORRECT"+(state.retryPass?" (ON RETRY)":""); }
+  else {
+    v.className="verdict bad";
+    v.textContent="✗ INCORRECT"+(state.ui.partial?` — ${state.ui.partial} right`:"");
+    $("retryBtn").style.display="inline-block";
+  }
+  $("submitBtn").style.display="none";
+  $("revealBtn").style.display="inline-block";
+
+  $("resultLine").className="result-line "+(result?"ok":"bad");
+  $("resultLine").textContent=result?"✓ YOU GOT THIS ONE RIGHT":"✗ YOU MISSED THIS ONE — HERE'S THE BREAKDOWN";
+  const ctr=$("counter");
+  ctr.innerHTML=ctr.innerHTML.replace(/( · .*)?$/,"") ;
+  render_counter_mark();
+}
+function render_counter_mark(){
+  const d=DOMAINS[state.domain];
+  const ci=state.order[state.pos];
+  const p=state.progress[state.domain][ci];
+  const markTxt = p.result==="ok" ? ' · <span style="color:var(--ok)">✓</span>' : p.result==="bad" ? ' · <span style="color:var(--bad)">✗</span>' : "";
+  $("counter").innerHTML=`${d.name} — question <b>${state.pos+1}</b> / ${state.order.length}${markTxt}`;
+}
+
+function flipToBack(){ state.flipped=true; card.classList.add("flipped"); }
+function flipToFront(){ state.flipped=false; card.classList.remove("flipped"); }
+
+function next(){
+  if(state.pos<state.order.length-1){ state.pos++; render(); }
+  else {
+    // end of deck summary
+    const d=DOMAINS[state.domain];
+    const ok=state.progress[state.domain].filter(x=>x.result==="ok").length;
+    const bad=state.progress[state.domain].filter(x=>x.result==="bad").length;
+    const skipped=state.order.filter(i=>state.progress[state.domain][i].result===null).length;
+    const skipTxt = skipped>0 ? `, <span style="color:var(--warn)">${skipped} unanswered</span>` : "";
+    $("doneNote").style.display="block";
+    $("doneNote").innerHTML=`End of ${d.name} — <b>${ok} correct</b>, <span style="color:var(--bad)">${bad} missed</span>${skipTxt} out of ${d.cards.length}.${skipped>0?" Unanswered counts as wrong on the real exam — use PREV to go back and answer.":""} Use MISSED ONLY to drill what you got wrong, or SHUFFLE for a fresh pass.`;
+    $("doneNote").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+}
+function prev(){ if(state.pos>0){ state.pos--; render(); } }
+
+// ---------- toolbar ----------
+$("shuffleBtn").addEventListener("click",()=>{ state.order=shuffleArr(baseOrder()); state.pos=0; render(); });
+$("reviewBtn").addEventListener("click",()=>{
+  state.reviewMode=!state.reviewMode;
+  $("reviewBtn").classList.toggle("on",state.reviewMode);
+  state.order=baseOrder(); state.pos=0; render();
+});
+$("resetBtn").addEventListener("click",()=>{
+  state.progress[state.domain]=DOMAINS[state.domain].cards.map(()=>({result:null}));
+  state.reviewMode=false; $("reviewBtn").classList.remove("on");
+  state.order=baseOrder(); state.pos=0; updateBars(); render();
+});
+$("submitBtn").addEventListener("click",submit);
+$("retryBtn").addEventListener("click",()=>{ render(); state.retryPass=true; });
+$("revealBtn").addEventListener("click",flipToBack);
+$("backToQBtn").addEventListener("click",flipToFront);
+$("nextFromBackBtn").addEventListener("click",next);
+$("prevBtn").addEventListener("click",prev);
+$("nextBtn").addEventListener("click",next);
+
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA"){
+    if(e.key==="Enter" && e.target.tagName==="INPUT"){ e.preventDefault(); handleEnter(); }
+    return;
+  }
+  if(e.key==="Enter"){ e.preventDefault(); handleEnter(); }
+  else if(e.key==="ArrowRight") next();
+  else if(e.key==="ArrowLeft") prev();
+  else if(/^[a-fA-F]$/.test(e.key) && !state.flipped && state.ui.els && !state.ui.locked){
+    const i=e.key.toUpperCase().charCodeAt(0)-65;
+    if(state.ui.els[i]) state.ui.els[i].click();
+  }
+});
+function handleEnter(){
+  if(state.flipped){ next(); return; }
+  if($("submitBtn").style.display!=="none") submit();
+  else flipToBack();
+}
+
+// ==================================================================
+// PORTS MINI-DECK — every port on objective 2.1
+// ==================================================================
+const PORTS=[
+ {port:"20/21", name:"FTP", d:"<b>File Transfer Protocol</b> — 21 is the control channel, 20 carries data. Unencrypted; SFTP (over SSH, port 22) is the secure alternative."},
+ {port:"22", name:"SSH", d:"<b>Secure Shell</b> — encrypted remote terminal access. Also carries SFTP for secure file transfer."},
+ {port:"23", name:"Telnet", d:"Remote terminal in <b>plaintext</b> — same job as SSH but insecure. If a question says 'legacy' or 'unencrypted remote access,' this is it."},
+ {port:"25", name:"SMTP", d:"<b>Simple Mail Transfer Protocol</b> — SENDING mail between servers. The two retrieval protocols are POP3 (110) and IMAP (143)."},
+ {port:"53", name:"DNS", d:"<b>Domain Name System</b> — resolves names to IP addresses. Queries typically use UDP; large transfers use TCP."},
+ {port:"67/68", name:"DHCP", d:"<b>Dynamic Host Configuration Protocol</b> — automatic IP assignment. Server listens on 67, client on 68. Uses UDP."},
+ {port:"80", name:"HTTP", d:"<b>Hypertext Transfer Protocol</b> — unencrypted web traffic. The secure version is HTTPS on 443."},
+ {port:"110", name:"POP3", d:"<b>Post Office Protocol 3</b> — retrieves email by DOWNLOADING it, typically removing it from the server. One device, offline mail."},
+ {port:"137–139", name:"NetBIOS / NetBT", d:"<b>NetBIOS over TCP/IP</b> — legacy Windows naming and session services. Modern Windows file sharing runs directly over SMB on 445."},
+ {port:"143", name:"IMAP", d:"<b>Internet Mail Access Protocol</b> — retrieves email by SYNCING it; mail stays on the server. Multiple devices see the same mailbox."},
+ {port:"389", name:"LDAP", d:"<b>Lightweight Directory Access Protocol</b> — querying directory services like Active Directory (users, groups, computers)."},
+ {port:"443", name:"HTTPS", d:"<b>HTTP Secure</b> — TLS-encrypted web traffic. The padlock port."},
+ {port:"445", name:"SMB / CIFS", d:"<b>Server Message Block</b> — Windows file and printer sharing. 'Scan to network folder' on printers also uses SMB."},
+ {port:"3389", name:"RDP", d:"<b>Remote Desktop Protocol</b> — full graphical remote control of a Windows machine."},
+];
+const pState={order:PORTS.map((_,i)=>i), pos:0, reversed:false};
+const pModal=$("portsModal"), pCard=$("pCard");
+
+function pRender(){
+  pCard.classList.remove("flipped");
+  const c=PORTS[pState.order[pState.pos]];
+  $("pFrontBig").textContent = pState.reversed ? "Port "+c.port : c.name;
+  $("pBackBig").textContent  = pState.reversed ? c.name : "Port "+c.port;
+  $("pBackSub").innerHTML=c.d;
+  $("pCount").innerHTML=`<b>${pState.pos+1}</b> / ${PORTS.length}`;
+}
+function pOpen(){ pModal.classList.add("open"); pRender(); }
+function pCloseFn(){ pModal.classList.remove("open"); }
+
+$("portsBtn").addEventListener("click", pOpen);
+$("pClose").addEventListener("click", pCloseFn);
+pModal.addEventListener("click", e=>{ if(e.target===pModal) pCloseFn(); });
+pCard.addEventListener("click", ()=>pCard.classList.toggle("flipped"));
+$("pPrev").addEventListener("click", ()=>{ pState.pos=(pState.pos-1+pState.order.length)%pState.order.length; pRender(); });
+$("pNext").addEventListener("click", ()=>{ pState.pos=(pState.pos+1)%pState.order.length; pRender(); });
+$("pShuffle").addEventListener("click", ()=>{ shuffleArr(pState.order); pState.pos=0; pRender(); });
+$("pReverse").addEventListener("click", function(){ pState.reversed=!pState.reversed; this.classList.toggle("on",pState.reversed); pRender(); });
+
+document.addEventListener("keydown", e=>{
+  if(!pModal.classList.contains("open")) return;
+  e.stopPropagation();
+  if(e.key==="Escape") pCloseFn();
+  else if(e.key===" "||e.key==="Enter"){ e.preventDefault(); pCard.classList.toggle("flipped"); }
+  else if(e.key==="ArrowRight") $("pNext").click();
+  else if(e.key==="ArrowLeft") $("pPrev").click();
+}, {capture:true});
+
+// init
+switchDomain(0);
+</script>
+</body>
+</html>
